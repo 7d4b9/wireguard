@@ -1,6 +1,20 @@
 #!/bin/sh
 set -eu
 
+echo "Waiting for network..."
+
+i=0
+until ip route | grep -q '^default '; do
+    i=$((i + 1))
+
+    if [ "$i" -ge 30 ]; then
+        echo "ERROR: Network unavailable" >&2
+        exit 1
+    fi
+
+    sleep 2
+done
+
 BASE=/volume1/homes/admin/wireguard
 
 WG="$BASE/synology/dist/linux-armv7/wg"
